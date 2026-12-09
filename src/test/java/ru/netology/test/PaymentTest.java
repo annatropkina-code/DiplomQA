@@ -282,6 +282,126 @@ class PaymentTest {
                 "Статус отклонённой кредитной заявки");
     }
 
+
+    @Test
+    void shouldShowErrorWhenCreditCardNumberIsTooShort() {
+        open("http://localhost:8080");
+
+        PaymentPage paymentPage = new PaymentPage();
+        paymentPage.openCreditPayment();
+        paymentPage.fillForm(DataHelper.getCardWithShortNumber());
+        paymentPage.submit();
+
+        paymentPage.shouldShowFieldError("Номер карты");
+    }
+
+    @Test
+    void shouldIgnoreLetterInCreditCardNumber() {
+        open("http://localhost:8080");
+
+        PaymentPage paymentPage = new PaymentPage();
+        paymentPage.openCreditPayment();
+        paymentPage.fillForm(DataHelper.getCardWithLettersInNumber());
+
+        assertEquals("4444 4444 4444 444", paymentPage.getCardNumber());
+
+        paymentPage.submit();
+        paymentPage.shouldShowFieldError("Номер карты");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"00", "13"})
+    void shouldShowErrorWhenCreditCardMonthIsInvalid(String month) {
+        open("http://localhost:8080");
+
+        PaymentPage paymentPage = new PaymentPage();
+        paymentPage.openCreditPayment();
+        paymentPage.fillForm(DataHelper.getCardWithMonth(month));
+        paymentPage.submit();
+
+        paymentPage.shouldShowFieldError("Месяц");
+    }
+
+    @Test
+    void shouldShowErrorWhenCreditCardIsExpired() {
+        open("http://localhost:8080");
+
+        PaymentPage paymentPage = new PaymentPage();
+        paymentPage.openCreditPayment();
+        paymentPage.fillForm(DataHelper.getExpiredCard());
+        paymentPage.submit();
+
+        paymentPage.shouldShowFieldError("Месяц");
+    }
+
+    @Test
+    void shouldShowErrorWhenCreditCardYearIsTooShort() {
+        open("http://localhost:8080");
+
+        PaymentPage paymentPage = new PaymentPage();
+        paymentPage.openCreditPayment();
+        paymentPage.fillForm(DataHelper.getCardWithShortYear());
+        paymentPage.submit();
+
+        paymentPage.shouldShowFieldError("Год");
+    }
+
+    @Test
+    void shouldShowErrorWhenCreditCardYearIsInPast() {
+        open("http://localhost:8080");
+
+        PaymentPage paymentPage = new PaymentPage();
+        paymentPage.openCreditPayment();
+        paymentPage.fillForm(DataHelper.getCardWithPastYear());
+        paymentPage.submit();
+
+        paymentPage.shouldShowFieldError("Год");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"12345", "!@#$%", "ИВАН ИВАНОВ", "   "})
+    void shouldShowErrorWhenCreditCardHolderIsInvalid(String holder) {
+        open("http://localhost:8080");
+
+        PaymentPage paymentPage = new PaymentPage();
+        paymentPage.openCreditPayment();
+        paymentPage.fillForm(DataHelper.getCardWithHolder(holder));
+        paymentPage.submit();
+
+        paymentPage.shouldShowFieldError("Владелец");
+    }
+
+    @Test
+    void shouldShowErrorWhenCreditCardCvcIsTooShort() {
+        open("http://localhost:8080");
+
+        PaymentPage paymentPage = new PaymentPage();
+        paymentPage.openCreditPayment();
+        paymentPage.fillForm(DataHelper.getCardWithShortCvc());
+        paymentPage.submit();
+
+        paymentPage.shouldShowFieldError("CVC/CVV");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "Номер карты",
+            "Месяц",
+            "Год",
+            "Владелец",
+            "CVC/CVV"
+    })
+    void shouldShowErrorWhenCreditPaymentFieldIsEmpty(String field) {
+        open("http://localhost:8080");
+
+        PaymentPage paymentPage = new PaymentPage();
+        paymentPage.openCreditPayment();
+        paymentPage.fillForm(DataHelper.getCardWithEmptyField(field));
+        paymentPage.submit();
+
+        paymentPage.shouldShowFieldError(field);
+    }
+
     @AfterEach
     void closeBrowser() {
         closeWebDriver();

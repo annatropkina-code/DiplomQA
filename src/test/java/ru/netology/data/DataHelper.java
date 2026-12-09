@@ -108,6 +108,46 @@ public class DataHelper {
     }
 
 
+    public static CardInfo getCardWithMonth(String month) {
+        CardInfo card = getApprovedCard();
+
+        return new CardInfo(
+                card.getNumber(),
+                month,
+                card.getYear(),
+                card.getHolder(),
+                card.getCvc()
+        );
+    }
+
+    public static CardInfo getCardWithPastYear() {
+        CardInfo card = getApprovedCard();
+
+        String year = YearMonth.now()
+                .minusYears(1)
+                .format(DateTimeFormatter.ofPattern("yy"));
+
+        return new CardInfo(
+                card.getNumber(),
+                card.getMonth(),
+                year,
+                card.getHolder(),
+                card.getCvc()
+        );
+    }
+
+    public static CardInfo getCardWithEmptyField(String field) {
+        CardInfo card = getApprovedCard();
+
+        return new CardInfo(
+                field.equals("Номер карты") ? "" : card.getNumber(),
+                field.equals("Месяц") ? "" : card.getMonth(),
+                field.equals("Год") ? "" : card.getYear(),
+                field.equals("Владелец") ? "" : card.getHolder(),
+                field.equals("CVC/CVV") ? "" : card.getCvc()
+        );
+    }
+
     private static CardInfo createCard(String number) {
         YearMonth expirationDate = YearMonth.now().plusYears(1);
 
