@@ -130,3 +130,7 @@ SQL-проверки используют настройки из корнево
 
 При необходимости остановить контейнеры на ВМ: docker stop diplomqa_mysqldb_1 diplomqa_postgresdb_1 diplomqa_gate-simulator_1
 
+
+## Отчёт Allure
+
+<img width="1078" height="681" alt="Allure-MySQL-2026-12-07" src="https://github.com/user-attachments/assets/37556bb3-bf85-46db-b659-eb5dca921894" />
